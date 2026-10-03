@@ -29,6 +29,8 @@ import { useLightning } from '../lightning/useLightning';
 import { type Bounds } from '../../providers/dmiLightning';
 import { formatFrameTime, isStale } from '../../providers/rainviewer';
 import { DEFAULT_PLACE, SELECTED_PLACE_KEY, placeHeadline } from './selectedPlace';
+import * as Notifications from 'expo-notifications';
+import { useStormAlerts } from '../alerts/useStormAlerts';
 
 type Sheet = 'layers' | 'forecast' | 'warnings' | 'location' | 'settings' | 'lightning' | null;
 type Action = 'layers' | 'forecast' | 'warnings' | 'settings';
@@ -47,6 +49,19 @@ export function MapScreen() {
   const radar = useRadar(offline);
   const invalidateRadarPrepared = radar.invalidatePrepared;
   const warnings = useWarnings(offline);
+  const alerts = useStormAlerts();
+  useEffect(() => {
+    const respond = (response: Notifications.NotificationResponse) => {
+      const data = response.notification.request.content.data;
+      if (!data || (data.kind !== 'nearby-lightning' && data.kind !== 'lightning-test')) return;
+      setSheet('lightning'); setActiveAction('layers');
+      void Notifications.clearLastNotificationResponseAsync();
+    };
+    const last = Notifications.getLastNotificationResponse();
+    if (last) respond(last);
+    const listener = Notifications.addNotificationResponseReceivedListener(respond);
+    return () => listener.remove();
+  }, []);
   const lightning = useLightning(offline);
   const [lightningMaxAge, setLightningMaxAge] = useState<10 | 30 | 60>(60);
   const radarTileError = radar.onTileError;
@@ -237,7 +252,7 @@ export function MapScreen() {
       onZoomIn={() => zoomBy(1)} onZoomOut={() => zoomBy(-1)}
       onClose={() => setSheet(null)} />}
     {sheet === 'warnings' && <WarningsSheet state={warnings} onClose={() => setSheet(null)} />}
-    {sheet === 'lightning' && <LightningSheet lightning={lightning} maxAge={lightningMaxAge} setMaxAge={setLightningMaxAge} currentBounds={currentBounds} onClose={() => setSheet(null)} />}
+    {sheet === 'lightning' && <LightningSheet lightning={lightning} alerts={alerts} mapLocation={{ name: placeName, center }} maxAge={lightningMaxAge} setMaxAge={setLightningMaxAge} currentBounds={currentBounds} onClose={() => setSheet(null)} />}
   </View>;
 }
 

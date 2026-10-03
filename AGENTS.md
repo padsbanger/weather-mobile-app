@@ -1,5 +1,14 @@
 # Android Weather Radar — agent instructions
 
+## M8 scope update - 2026-09-25
+The user requested native storm notifications and selected nearby lightning
+observations rather than official county warnings. Use a saved alert location,
+explicit radius, occurrence-time freshness, and persistent duplicate suppression.
+DMI terms prohibit background mobile fetching and continuous updating. Do not
+register DMI with a background worker. Background monitoring requires a separately
+approved provider/backend decision. No background GPS or paid signup is authorized.
+Native test notifications must be labeled as tests, never live weather.
+
 ## Goal and agreed decisions
 Build a personal-use Android application in a new repository. Use React Native and TypeScript. The primary experience is design option 1: a light, map-first rain radar with a bottom playback panel. The app UI, accessibility labels, messages, code and development documentation must be English. Never add Polish app copy (user decision, 2026-09-22; supersedes the original Polish UI requirement).
 

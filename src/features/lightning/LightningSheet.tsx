@@ -5,9 +5,13 @@ import { LIGHTNING_STALE_MS, lightningAge, validLightningBounds, type Bounds } f
 import { useTheme } from '../../theme/ThemeProvider';
 import { type ThemeColors } from '../../theme/tokens';
 import { type LightningState } from './useLightning';
+import { StormAlertsPanel } from '../alerts/StormAlertsPanel';
+import { type StormAlertsState } from '../alerts/useStormAlerts';
+import { type AlertLocation } from '../alerts/model';
 
-export function LightningSheet({ lightning, maxAge, setMaxAge, currentBounds, onClose }: {
+export function LightningSheet({ lightning, alerts, mapLocation, maxAge, setMaxAge, currentBounds, onClose }: {
   lightning: LightningState; maxAge: 10 | 30 | 60; setMaxAge: (value: 10 | 30 | 60) => void;
+  alerts: StormAlertsState; mapLocation: AlertLocation;
   currentBounds: () => Promise<Bounds | null>; onClose: () => void;
 }) {
   const { colors } = useTheme();
@@ -26,6 +30,7 @@ export function LightningSheet({ lightning, maxAge, setMaxAge, currentBounds, on
         <View style={styles.row}><Text style={styles.heading}>Lightning observations</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Close lightning details" onPress={onClose} style={styles.close}><Text style={styles.closeText}>×</Text></Pressable></View>
         <Text style={styles.body}>DMI detected strokes · last hour</Text>
+        <StormAlertsPanel alerts={alerts} mapLocation={mapLocation} />
         <Text accessibilityLiveRegion="polite" style={styles.status}>{!lightning.enabled ? 'Layer hidden' : lightning.offline ? 'Offline · saved observations from this session only' : lightning.loading ? 'Loading observations…' : tooWide ? 'Zoom in to request an area under 5° wide and tall' : lightning.error ? 'Update failed · previous observations may remain visible' : lightning.viewChanged ? 'Map moved · refresh for this view' : old ? 'Update is over 10 minutes old · refresh for current view' : lightning.feed ? `${count} observed point${count === 1 ? '' : 's'} in the selected age range` : 'Tap refresh to load this view'}</Text>
         {lightning.feed && !lightning.error && !lightning.loading && count === 0 && <Text style={styles.caveat}>No points returned in this view and time range. This does not prove there was no lightning.</Text>}
         {lightning.feed?.partial && <Text style={styles.caveat}>The 500-point response limit was reached. More observations may exist; zoom in for a smaller area.</Text>}

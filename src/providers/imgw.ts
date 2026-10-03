@@ -46,6 +46,12 @@ function parseWarning(value: unknown): WeatherWarning {
     text: required(w.tresc), comment: w.komentarz == null ? '' : string(w.komentarz), office: required(w.biuro, 1000), areas: [...new Set(w.teryt as string[])] };
 }
 export function parseWarnings(value: unknown): WarningFeed {
+  // Observed official HTTP 200 empty-feed response (2026-09-25).
+  // Accept only this explicit sentinel, never arbitrary provider messages/errors.
+  if (value && typeof value === 'object' && !Array.isArray(value) &&
+    Object.keys(value).length === 1 && (value as Record<string, unknown>).message === 'Brak ostrzeżeń meteorologicznych') {
+    return { warnings: [], rejected: 0 };
+  }
   if (!Array.isArray(value) || value.length > 2000) throw new Error('Invalid warning feed');
   const byId = new Map<string, WeatherWarning>();
   let rejected = 0;

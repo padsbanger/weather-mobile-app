@@ -39,7 +39,8 @@
           "isAndroidBackgroundLocationEnabled": false,
           "isAndroidForegroundServiceEnabled": false
         }
-      ]
+      ],
+      ["expo-notifications", { "defaultChannel": "nearby-lightning", "color": "#1677EE" }]
     ],
     "extra": {
       "eas": {

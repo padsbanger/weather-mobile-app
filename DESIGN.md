@@ -1,5 +1,18 @@
 # Design — light radar first
 
+## Nearby lightning notifications - 2026-09-25
+
+The user selected nearby lightning observations. Lightning details includes
+opt-in native notifications for a saved map location and a 10/25/50 km radius
+(default 25 km). The saved location stays fixed; use Locate or move the map
+before explicitly saving it. No background GPS. Filter occurrence times to
+15 minutes and group new observations to avoid repeated alerts. Notification
+text labels DMI, approximate distance, observation time and coverage limits.
+A test action is explicitly labeled. Tapping opens lightning details.
+DMI prohibits background mobile data fetching, so the current implementation
+checks only on explicit foreground request. The UI must state this prominently;
+background monitoring is pending a separate provider/backend decision.
+
 ## Dark map and compact dock refinement (2026-09-23)
 
 The bundled dark OpenFreeMap vector style uses slate land, blue water, brighter

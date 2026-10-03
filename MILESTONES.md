@@ -1,5 +1,39 @@
 # Milestones
 
+## M8 - nearby lightning notifications - 2026-09-25 - in progress
+
+- User selected nearby lightning observations rather than official IMGW county
+  warnings. Native notification infrastructure uses Expo Notifications, with
+  opt-in permission, saved location, 10/25/50 km radius, occurrence-time filtering,
+  grouped delivery, persistent duplicate suppression, test notification and
+  navigation to lightning details. No raw lightning coordinates are persisted.
+- DMI terms expressly prohibit inactive mobile fetching and continuous updates.
+  Removed the draft county-warning background task and its dependencies. The
+  current lightning check is explicit foreground-only and cancels on background.
+  The user has been asked to choose foreground-only scope or a provider/backend
+  setup for background monitoring. No background monitoring is claimed.
+- Accepted the observed IMGW HTTP 200 explicit no-warning message; other message
+  objects and HTTP failures still remain errors. Live warning smoke check passed.
+- Type checking, lint and 36 focused tests passed after the lightning change.
+  Live DMI request around Gdynia returned zero observations, without invalid
+  records (`artifacts/lightning-alert-smoke.json`). No live strike-triggered
+  alert was available to verify; matching/deduplication use test-only fixtures.
+- Built the final foreground-only lightning implementation as both the signed
+  normal release APK and separate `weather-radar-test.apk`. The release passed
+  signature verification. Installed the test build on Pixel_10 / Android 16
+  and the user's Zenfone 9 / Android 14 without replacing the original phone app.
+- Emulator checks passed: permission denial leaves alerts off with an explanation;
+  granting permission saves Gdynia/25 km; a clearly labeled test notification
+  appeared in the native notification shade; tapping it after killing the
+  background app process opened Lightning details and restored saved settings.
+  A manual live check returned zero nearby detections and did not send a weather
+  alert. Turning notifications off also worked. Evidence: `artifacts/lightning-`
+  prefixed XML captures, especially `notification`, `tap`, and `live-check`.
+- The phone locked again before interactive notification checks; installation
+  passed but physical permission/delivery checks are not claimed. No background
+  worker, backend or paid provider is installed. Automatic lightning monitoring
+  remains blocked on the provider/backend scope decision. Changes are uncommitted.
+
 ## Mobile radar preparation fix — 2026-09-25
 
 - Fixed the reducer's no-op when preparation requests the displayed frame

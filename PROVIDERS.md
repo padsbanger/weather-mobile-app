@@ -276,6 +276,17 @@ lists it but does not define whether 404 means an empty warning feed or a
 service problem. The app treats it as a failed refresh and labels current
 warning status unconfirmed. It never converts that response to "no warnings".
 
+### Native storm notifications (2026-09-25)
+
+The official warnings endpoint returned HTTP 200 with exactly
+`{"message":"Brak ostrzeżeń meteorologicznych"}` during verification. This
+explicit sentinel is normalized as an empty feed; other message objects and
+HTTP failures remain errors. Evidence: `artifacts/imgw-live.json` and
+`artifacts/imgw-smoke.json`.
+
+The user selected lightning proximity rather than county-warning notifications.
+IMGW remains in-app information; it does not trigger native alerts.
+
 ### Administrative-area catalogue
 
 The 380 counties are bundled from Statistics Poland's
@@ -308,3 +319,16 @@ DMI officially describes coverage as **Denmark and surrounding areas**, not all 
 The app requests only the visible bbox when the user enables or refreshes the layer, limited to 5° on either axis, the latest hour, and 500 points. Hitting the 500-point page limit signals possible truncation; the user can zoom in. DMI supplied a `next` link even for a 12-point page whose successor was empty, so that link alone is not used as proof of missing observations. No automatic polling, background requests, bulk download, persistent strike history or private feed access. Fetches are cancelled when the app backgrounds, the layer is hidden, or connectivity is lost. Returned data remains only in memory during this app session and ages out of the map at 60 minutes. On resume, the user can refresh explicitly. The UI distinguishes occurrence time from last successful fetch, notes stale/failed/offline responses, and provides 10/30/60-minute filters. This bounded, user-triggered use follows DMI's mobile and fair-use guidance. Service timeliness and retention are not guaranteed by DMI; the app makes no alert or safety claim.
 
 Blitzortung's public map is not a licensed raw point API; its [participant documentation](https://www.blitzortung.org/en/compendium.php) restricts raw-data access. EUMETSAT offers [free satellite lightning flashes](https://user.eumetsat.int/catalogue/EO%3AEUM%3ADAT%3A0691), but its Data Store requires [registration](https://user.eumetsat.int/resources/user-guides/data-registration-and-licensing) and netCDF processing; satellite flashes are also a different measurement from ground strokes. Neither source is silently substituted for DMI observations.
+
+### Nearby lightning notifications (2026-09-25)
+
+Rechecked [DMI terms](https://www.dmi.dk/friedata/dokumentation/terms-of-use):
+mobile clients may not update while inactive and must avoid continuous updating.
+Therefore native alerts currently evaluate explicit foreground requests only,
+using a saved location and radius, at most 500 returned points, and a 15-minute
+occurrence window. Requests cancel on background; no DMI worker is registered.
+A separate provider/backend decision is needed for unattended monitoring.
+Distances use the haversine formula; query bounding boxes bound a spherical cap.
+The selected radius does not imply complete detection coverage. Notifications
+credit DMI and open the details with CC BY 4.0 and source limitations. Dedupe
+retains IDs/timestamps for an hour rather than storing raw point coordinates.
